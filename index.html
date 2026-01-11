@@ -1,0 +1,349 @@
+<!DOCTYPE html>
+<html lang="ar">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>First Aid Final - 94 Qs</title>
+    <style>
+        :root { --red: #d62828; --blue: #003049; --green: #2b9348; --bg: #f4f7f6; }
+        body { font-family: 'Segoe UI', Tahoma, sans-serif; background: var(--bg); margin: 0; padding: 0; }
+        .header { position: sticky; top: 0; background: white; padding: 15px; border-bottom: 4px solid var(--red); z-index: 1000; box-shadow: 0 2px 10px rgba(0,0,0,0.1); }
+        .score-board { display: flex; justify-content: space-around; max-width: 600px; margin: 10px auto 0; background: #eee; padding: 10px; border-radius: 30px; font-weight: bold; }
+        .container { max-width: 800px; margin: 20px auto; padding: 0 15px; }
+        .q-card { background: white; border-radius: 15px; padding: 20px; margin-bottom: 25px; box-shadow: 0 4px 10px rgba(0,0,0,0.05); border: 1px solid #ddd; }
+        .q-en { font-size: 1.1rem; font-weight: bold; color: var(--blue); display: block; margin-bottom: 5px; }
+        .q-ar { font-size: 0.95rem; color: #666; display: block; margin-bottom: 15px; direction: rtl; text-align: right; border-right: 3px solid var(--red); padding-right: 10px; }
+        .option-item { background: #f8f9fa; border: 2px solid #eee; border-radius: 10px; padding: 12px; margin-bottom: 10px; cursor: pointer; transition: 0.2s; }
+        .opt-en { font-weight: 500; display: block; }
+        .opt-ar { font-size: 0.85rem; color: #777; display: block; direction: rtl; text-align: right; margin-top: 4px; }
+        .correct-ans { background: #d4edda !important; border-color: var(--green) !important; color: #155724; }
+        .wrong-ans { background: #f8d7da !important; border-color: var(--red) !important; color: #721c24; }
+        .disabled { pointer-events: none; opacity: 0.9; }
+    </style>
+</head>
+<body>
+
+<div class="header">
+    <h2 style="margin:0; text-align:center; color:var(--blue); font-size: 1.2rem;">First Aid Revision (94 Questions)</h2>
+    <div class="score-board">
+        <span>Progress: <span id="ans-count">0</span>/94</span>
+        <span style="color:var(--green)">Correct: <span id="c-count">0</span></span>
+        <span style="color:var(--red)">Wrong: <span id="w-count">0</span></span>
+    </div>
+</div>
+
+<div class="container" id="quiz-box"></div>
+
+<script>
+    const questions = [
+        {qe: "Electrical shock. First thing to do?", qa: "صدمة كهربائية. أول شيء تفعله؟", ae: ["Cover burns", "Move victim", "Side position", "Power off"], aa: ["تغطية الحروق", "تحريك المصاب", "وضعية الجانب", "فصل الكهرباء"], c: 3},
+        {qe: "Coughing up blood, pulse weak and fast?", qa: "يسعل دماً، النبض ضعيف وسريع؟", ae: ["Seizure", "Internal bleeding", "Heart attack", "Diabetes"], aa: ["صرع", "نزيف داخلي", "نوبة قلبية", "سكري"], c: 1},
+        {qe: "Burned hand in cool water if?", qa: "نضع اليد المحروقة في ماء بارد إذا؟", ae: ["Deep burns", "Open blisters", "Minor/No blisters", "All"], aa: ["حروق عميقة", "بثور مفتوحة", "بسيطة/بدون بثور", "الكل"], c: 2},
+        {qe: "Pale, restless, fast breathing after blood loss?", qa: "شاحب، قلق، تنفس سريع بعد فقد دم؟", ae: ["Stroke", "Heart attack", "Shock", "Choking"], aa: ["سكتة", "نوبة قلبية", "صدمة", "اختناق"], c: 2},
+        {qe: "Call 123 for which burn?", qa: "نتصل بالإسعاف لأي حرق؟", ae: ["Coffee burn", "68yr grease burn", "Sunburn", "All"], aa: ["حرق قهوة", "حرق زيت مسنة", "حرق شمس", "الكل"], c: 1},
+        {qe: "Chemical on face, first step?", qa: "كيماويات على الوجه، أول خطوة؟", ae: ["Cover", "Wait", "Flush with water", "Drive to hospital"], aa: ["تغطية", "انتظار", "غسل بالماء", "المستشفى"], c: 2},
+        {qe: "Why cover burns with sterile dressing?", qa: "لماذا نغطي الحرق بشاش معقم؟", ae: ["Infection", "Cooling", "Warmth", "Both a&c"], aa: ["منع العدوى", "تبريد", "تدفئة", "أ وج"], c: 0},
+        {qe: "Fallen at bottom of stairs, badly hurt?", qa: "سقط من السلم ومصاب بشدة؟", ae: ["Roll to stomach", "Roll to side", "Side position", "Do not move"], aa: ["على بطنه", "على جنبه", "وضعية الجانب", "منع الحركة"], c: 3},
+        {qe: "Glass sticking out of leg?", qa: "زجاج مغروس في الساق؟", ae: ["Leave & control bleeding", "Call 123", "Remove glass", "Both a&b"], aa: ["تركه وتثبيته", "اتصال بالإسعاف", "نزع الزجاج", "أ وب"], c: 3},
+        {qe: "First concern in serious burn scene?", qa: "أول اهتمام في موقع حرق خطير؟", ae: ["Safety", "Breathing", "Call 123", "Cooling"], aa: ["الأمان", "التنفس", "الاتصال", "التبريد"], c: 0},
+        {qe: "Fallen, ankle snap, pale and sweating?", qa: "سقوط، طقطقة كاحل، شحوب وعرق؟", ae: ["Walk", "Treat as serious", "Heat", "Loose bandage"], aa: ["المشي", "إصابة خطيرة", "حرارة", "رباط خفيف"], c: 1},
+        {qe: "Heat related illness care?", qa: "العناية بضربة الحرارة؟", ae: ["Keep warm", "Force drink", "Cool wet cloths", "Warm water"], aa: ["تدفئة", "إجبار شرب", "كمادات باردة", "ماء دافئ"], c: 2},
+        {qe: "Severely bleeding open wound care?", qa: "جرح مفتوح ينزف بشدة؟", ae: ["Allow bleeding", "Pressure & Elevate", "Tourniquet", "b&c"], aa: ["ترك النزيف", "ضغط ورفع", "رباط ضاغط", "ب وج"], c: 1},
+        {qe: "Serious internal bleeding suspected?", qa: "اشتباه نزيف داخلي خطير؟", ae: ["Apply heat", "Call 123", "Sitting position", "Give fluids"], aa: ["حرارة", "اتصال 123", "وضعية جلوس", "سوائل"], c: 1},
+        {qe: "First step caring for bleeding?", qa: "أول خطوة للعناية بالنزيف؟", ae: ["Direct pressure", "Pressure point", "Reinforce bandage", "Elevate"], aa: ["ضغط مباشر", "نقطة ضغط", "تزويد رباط", "رفع"], c: 0},
+        {qe: "Reduce disease risk in bleeding?", qa: "تقليل خطر العدوى في النزيف؟", ae: ["Wash hands", "Avoid contact", "Use gloves", "All"], aa: ["غسل يد", "تجنب تلامس", "جوانتي", "الكل"], c: 3},
+        {qe: "Dressing and bandages used to?", qa: "الضمادات والرباط تستخدم لـ؟", ae: ["Reduce pain", "Internal bleeding", "Control bleeding/infection", "Transport"], aa: ["ألم", "نزيف داخلي", "منع نزيف وعدوى", "نقل"], c: 2},
+        {qe: "External bleeding, first step?", qa: "نزيف خارجي، أول خطوة؟", ae: ["Elevate", "Direct pressure", "Loose dressing", "Tourniquet"], aa: ["رفع", "ضغط مباشر", "شاش خفيف", "تورنيكيه"], c: 1},
+        {qe: "Bandages are used for?", qa: "الأربطة تستخدم لـ؟", ae: ["Soak blood", "Hold dressing/pressure", "Ease pain", "Small cuts"], aa: ["امتصاص دم", "تثبيت الشاش/ضغط", "ألم", "جروح صغيرة"], c: 1},
+        {qe: "Dressings and pads?", qa: "الشاش والوسادات؟", ae: ["Remove if soaked", "Control bleeding/germs", "Not in kit", "Sucking chest wound"], aa: ["نزعها لو تبللت", "منع نزيف وجراثيم", "ليست بالشنطة", "جرح صدر"], c: 1},
+        {qe: "Symptoms of internal bleeding?", qa: "أعراض النزيف الداخلي؟", ae: ["Rapid weak pulse/Thirst", "Pale/Cool skin", "Tender/Bruised abdomen", "All"], aa: ["نبض ضعيف/عطش", "جلد شاحب/بارد", "بطن مؤلمة/مزرقّة", "الكل"], c: 3},
+        {qe: "NOT a symptom of shock?", qa: "ليس من أعراض الصدمة؟", ae: ["Thirst", "Abdominal colic", "Irritability", "Rapid breathing"], aa: ["عطش", "مغص بطني", "نرفزة", "تنفس سريع"], c: 1},
+        {qe: "First-degree burn?", qa: "حرق درجة أولى؟", ae: ["Top layer skin", "Blistered", "All layers", "Most serious"], aa: ["طبقة عليا", "بثور", "كل الطبقات", "أخطر نوع"], c: 0},
+        {qe: "Electrical burn care, do NOT?", qa: "حرق كهربائي، لا تفعل؟", ae: ["Check pulse", "Check fractures", "Cool the area", "Treat shock"], aa: ["نبض", "كسور", "تبريد المنطقة", "صدمة"], c: 2},
+        {qe: "Heat cramps care?", qa: "شد عضلي حراري؟", ae: ["Cold packs", "Water/Sports drink", "Walk", "Massage"], aa: ["كمادات باردة", "ماء/مشروب رياضي", "مشي", "مساج قوي"], c: 1},
+        {qe: "Heat exhaustion symptoms?", qa: "أعراض الإجهاد الحراري؟", ae: ["Cool/Pale skin", "Rapid weak pulse", "Shallow breathing", "All"], aa: ["جلد شاحب/رطب", "نبض ضعيف سريع", "تنفس سطحي", "الكل"], c: 3},
+        {qe: "Heat stroke?", qa: "ضربة شمس؟", ae: ["High temp", "Hot red dry skin", "Weak pulse", "All"], aa: ["حرارة عالية", "جلد أحمر جاف", "نبض ضعيف", "الكل"], c: 3},
+        {qe: "Internal bleeding care?", qa: "عناية نزيف داخلي؟", ae: ["Quiet/Lying down", "Bend knees", "Both a&b", "None"], aa: ["هدوء/استلقاء", "ثني الركب", "أ وب", "لاشيء"], c: 2},
+        {qe: "Internal bleeding causes?", qa: "أسباب النزيف الداخلي؟", ae: ["Injury", "Illness", "Medication", "All"], aa: ["إصابة", "مرض", "أدوية", "الكل"], c: 3},
+        {qe: "Chemical burn care?", qa: "عناية حرق كيميائي؟", ae: ["Flush/Dry/Cover", "Flush/Cover", "Warm water", "Large amount cool water"], aa: ["غسل/تجفيف", "غسل وتغطية", "ماء دافئ", "ماء بارد كثير"], c: 3},
+        {qe: "More serious condition?", qa: "أيهما أخطر؟", ae: ["Heat Stroke", "Exhaustion", "Cramps", "Rash"], aa: ["ضربة شمس", "إجهاد", "تقلصات", "طفح"], c: 0},
+        {qe: "Shock definition?", qa: "تعريف الصدمة؟", ae: ["Respiratory failure", "Cardiovascular failure", "Circulatory failure", "All"], aa: ["فشل تنفسي", "فشل قلب", "فشل دوري", "الكل"], c: 2},
+        {qe: "Splint should be?", qa: "الجبيرة يجب أن تكون؟", ae: ["Loose", "Not too tight", "Tied over injury", "None"], aa: ["واسعة", "ليست ضيقة جداً", "فوق الإصابة", "لاشيء"], c: 1},
+        {qe: "Splint only when?", qa: "التجبير فقط عند؟", ae: ["Transporting", "No pain caused", "Materials available", "a&b"], aa: ["النقل", "بدون ألم", "توفر مواد", "أ وب"], c: 3},
+        {qe: "Bruise is damage to?", qa: "الكدمة هي ضرر في؟", ae: ["Scrape", "Cut", "Soft tissue/vessels", "Avulsion"], aa: ["خدش", "قطع", "أنسجة وأوعية", "تهتك"], c: 2},
+        {qe: "Nosebleed care, do NOT?", qa: "نزيف الأنف، لا تفعل؟", ae: ["Ice pack", "Pressure lip", "Tilt head back", "Tilt head forward"], aa: ["ثلج", "ضغط شفة", "إمالة للخلف", "إمالة للأمام"], c: 2},
+        {qe: "Wounds needing stitches?", qa: "جروح تحتاج غرز؟", ae: ["Over inch long", "Operation", "Arterial bleed", "All"], aa: ["أطول من بوصة", "عملية", "نزيف شرياني", "الكل"], c: 3},
+        {qe: "Hypothermia caused by?", qa: "انخفاض الحرارة سببه؟", ae: ["Freezing only", "Fast heating", "Below freezing", "Below 70 degree water"], aa: ["تجمد فقط", "تدفئة سريعة", "تحت الصفر", "ماء تحت 70 درجة"], c: 3},
+        {qe: "Soft tissue care?", qa: "عناية الأنسجة الرخوة؟", ae: ["Heat", "Ice/Elevation", "Direct pressure", "b&c"], aa: ["حرارة", "ثلج ورفع", "ضغط مباشر", "ب وج"], c: 3},
+        {qe: "Arrow in chest, best action?", qa: "سهم في الصدر، أفضل تصرف؟", ae: ["Remove arrow", "Leave & stabilize", "Break arrow", "Wash area"], aa: ["نزع السهم", "تركه وتثبيته", "كسر السهم", "غسل الجرح"], c: 1},
+        {qe: "Sliver in eye?", qa: "شظية في العين؟", ae: ["Tweezers", "Flush water", "Leave & Call help", "Cover both eyes"], aa: ["ملقاط", "غسل بماء", "تركها وطلب مساعدة", "تغطية العينين"], c: 3},
+        {qe: "Frostbite feet care?", qa: "تجمد القدمين؟", ae: ["Rub vigorously", "Hot towels", "Warm water soak", "90 deg water & rub"], aa: ["فرك بقوة", "فوط ساخنة", "نقع ماء دافئ", "ماء 90 درجة وفرك"], c: 2},
+        {qe: "Mouth bleeding, no spine injury?", qa: "نزيف الفم، لا إصابة ظهر؟", ae: ["Tilt forward", "Tilt backward", "Lie on side", "a or c"], aa: ["للأمام", "للخلف", "على جنبه", "أ أو ج"], c: 3},
+        {qe: "Open fracture?", qa: "كسر مفتوح؟", ae: ["Bones move", "Bone exposed", "Punctured lung", "Bent bone"], aa: ["عظم يتحرك", "عظم بارز", "ثقب رئة", "عظم منثني"], c: 1},
+        {qe: "Severe blood loss condition?", qa: "حالة فقد دم شديد؟", ae: ["Shock", "Hypoglycemia", "Anaphylaxis", "Hypothermia"], aa: ["صدمة", "نقص سكر", "حساسية", "برد"], c: 0},
+        {qe: "Three burn depths?", qa: "أعماق الحروق؟", ae: ["Small/Med/Large", "1st/2nd/3rd degree", "Minor/Med/Severe", "Superficial/Full"], aa: ["صغير/وسط", "درجة 1/2/3", "بسيط/شديد", "سطحي/كلي"], c: 1},
+        {qe: "Arm sling purpose?", qa: "هدف معلاق الذراع؟", ae: ["Heal", "Strengthen", "Rest", "Swell"], aa: ["شفاء", "تقوية", "راحة", "تورم"], c: 2},
+        {qe: "NOT a benefit of ice on fracture?", qa: "ليس فائدة للثلج على الكسر؟", ae: ["Decreased healing", "Reduced pain", "Less swelling", "Less bleeding"], aa: ["تقليل الشفاء", "ألم أقل", "تورم أقل", "نزيف أقل"], c: 0},
+        {qe: "Unconscious, no breathing, no pulse?", qa: "فاقد وعي، لا تنفس، لا نبض؟", ae: ["CPR", "Abdominal thrust", "Rescue breathing", "Back blows"], aa: ["إنعاش قلبي", "ضغطات بطن", "تنفس إنقاذ", "خبطات ظهر"], c: 0},
+        {qe: "Coughing blood, weak fast pulse?", qa: "يسعل دماً، نبض ضعيف سريع؟", ae: ["Seizure", "Internal bleeding", "Heart attack", "Diabetes"], aa: ["صرع", "نزيف داخلي", "نوبة قلبية", "سكري"], c: 1},
+        {qe: "Blood loss, pale, restless?", qa: "فقد دم، شاحب، قلق؟", ae: ["Stroke", "Heart attack", "Shock", "Choking"], aa: ["سكتة", "نوبة قلبية", "صدمة", "اختناق"], c: 2},
+        {qe: "NOT heart attack symptom?", qa: "ليس عرض نوبة قلبية؟", ae: ["Chest pain", "Red hot skin", "Pale/Blue", "Sweating"], aa: ["ألم صدر", "جلد أحمر ساخن", "شاحب/أزرق", "عرق"], c: 1},
+        {qe: "Adult CPR ratio?", qa: "إنعاش البالغين؟", ae: ["2 breath/30 comp", "1 breath/10 comp", "5 breath/10 comp", "3 breath/15 comp"], aa: ["2 نفس/30 ضغطة", "1/10", "5/10", "3/15"], c: 0},
+        {qe: "Child CPR ratio?", qa: "إنعاش الأطفال؟", ae: ["4 breath/20 comp", "1 breath/5 comp", "2 breath/30 comp", "2 breath/15 comp"], aa: ["4/20", "1/5", "2/30", "2/15"], c: 2},
+        {qe: "Choking infant position?", qa: "وضعية رضيع يختنق؟", ae: ["Upside down", "Face up", "Face down on forearm", "Face down on knee"], aa: ["مقلوب", "وجه لأعلى", "وجه لأسفل على الذراع", "على الركبة"], c: 2},
+        {qe: "Conscious refuses help, then faints?", qa: "واعٍ يرفض، ثم غاب عن الوعي؟", ae: ["Implied permission", "Start CPR", "Wait professional", "Head tilt"], aa: ["إذن ضمني", "بدء إنعاش", "انتظار", "إمالة رأس"], c: 0},
+        {qe: "Heart attack victim with meds?", qa: "مصاب قلب معه دواء؟", ae: ["Under tongue", "Assist with meds/Call 123", "Meds then CPR", "Lie down/Call"], aa: ["تحت اللسان", "مساعدته/اتصال", "دواء ثم إنعاش", "استلقاء/اتصال"], c: 1},
+        {qe: "No breathing but has pulse?", qa: "لا تنفس لكن يوجد نبض؟", ae: ["CPR", "Rescue breathing", "Check airway/CPR", "Wait"], aa: ["إنعاش كامل", "تنفس إنقاذ", "مجرى هواء/إنعاش", "انتظار"], c: 1},
+        {qe: "12yr boy pulse check?", qa: "فحص نبض ولد 12 سنة؟", ae: ["Inner arm", "Neck", "Wrist", "Foot"], aa: ["ذراع", "رقبة", "رسغ", "قدم"], c: 1},
+        {qe: "CPR goal oxygenates which organs?", qa: "هدف الإنعاش أكسجة أي أعضاء؟", ae: ["Spleen/Pancreas", "Stomach/Kidney", "Heart/Brain", "Foot/Hand"], aa: ["طحال/بنكرياس", "معدة/كلية", "قلب/مخ", "قدم/يد"], c: 2},
+        {qe: "Adult CPR compression depth?", qa: "عمق ضغطة الصدر للبالغ؟", ae: ["1-2 cm", "3-4 cm", "2-3cm", "5-6 cm"], aa: ["1-2 سم", "3-4", "2-3", "5-6"], c: 3},
+        {qe: "Move victim only when?", qa: "تحريك المصاب فقط عند؟", ae: ["Any time", "Dangerous position", "Never", "a & b"], aa: ["أي وقت", "موقع خطر", "أبداً", "أ وب"], c: 1},
+        {qe: "8yr unconscious, airway blocked?", qa: "8 سنوات مغمى عليه ومجرى مسدود؟", ae: ["Abdominal thrusts", "Begin CPR", "Blind search", "All"], aa: ["ضغطات بطن", "بدء إنعاش", "بحث أعمى", "الكل"], c: 1},
+        {qe: "Exhaled air oxygen %?", qa: "نسبة أكسجين الزفير؟", ae: ["13%", "16%", "21%", "24%"], aa: ["13%", "16%", "21%", "24%"], c: 1},
+        {qe: "Internal bleeding symptoms?", qa: "أعراض نزيف داخلي؟", ae: ["Weak pulse/Thirst", "Pale/Cool skin", "Abdomen tender", "All"], aa: ["نبض ضعيف", "جلد شاحب", "ألم بطن", "الكل"], c: 3},
+        {qe: "Stroke signs?", qa: "علامات السكتة الدماغية؟", ae: ["Chest pain", "Sweaty", "Weakness", "Nausea"], aa: ["ألم صدر", "عرق", "ضعف", "غثيان"], c: 2},
+        {qe: "Cause of stroke?", qa: "سبب السكتة الدماغية؟", ae: ["Clot in brain", "Clot in heart", "Clot in leg", "Clot in lungs"], aa: ["جلطة مخ", "جلطة قلب", "جلطة ساق", "جلطة رئة"], c: 0},
+        {qe: "Adult compression rate?", qa: "معدل الضغط للبالغ؟", ae: ["80-100", "100-120", "120-140", "140-160"], aa: ["80-100", "100-120", "120-140", "140-160"], c: 1},
+        {qe: "Internal bleeding victim care?", qa: "عناية مصاب نزيف داخلي؟", ae: ["Quiet/Lying", "Bend knees", "Both a&b", "None"], aa: ["هدوء/استلقاء", "ثني ركب", "أ وب", "لا شيء"], c: 2},
+        {qe: "Lone aider, adult not breathing?", qa: "مسعف وحيد، بالغ لا يتنفس؟", ae: ["30 compressions", "5 breaths", "Call 123/AED", "2 breaths"], aa: ["30 ضغطة", "5 أنفاس", "اتصال/AED", "نفسين"], c: 2},
+        {qe: "Leading cause of death?", qa: "السبب الأول للوفاة؟", ae: ["Heat Stroke", "Exhaustion", "Stroke", "ACS (Heart Attack)"], aa: ["ضربة شمس", "إجهاد", "سكتة مخ", "نوبة قلبية"], c: 3},
+        {qe: "Stroke symptoms (FAST)?", qa: "أعراض السكتة (FAST)؟", ae: ["Poison/Burn", "Face/Arm/Speech", "Oxygen/Sweat", "Shoulder pain"], aa: ["تسمم", "وجه/ذراع/كلام", "أكسجين", "ألم كتف"], c: 1},
+        {qe: "Ask patient if okay before CPR?", qa: "سؤال المريض قبل الإنعاش؟", ae: ["True", "False"], aa: ["صح", "خطأ"], c: 0},
+        {qe: "How long check breathing?", qa: "مدة فحص التنفس؟", ae: ["No check", "2s", "5s", "10s"], aa: ["لا تفحص", "ثانيتين", "5 ثوان", "10 ثوان"], c: 3},
+        {qe: "Rescue breath fails to rise chest?", qa: "نفس الإنقاذ لم يرفع الصدر؟", ae: ["Abdominal thrust", "CPR", "Call 123", "Repeat head tilt"], aa: ["ضغطات بطن", "إنعاش", "اتصال", "إعادة إمالة الرأس"], c: 3},
+        {qe: "6-month infant gagging/blue?", qa: "رضيع 6 شهور يختنق وأزرق؟", ae: ["CPR", "Rescue breath", "Back blows/Chest thrusts", "Blind sweep"], aa: ["إنعاش", "نفس إنقاذ", "خبطات ظهر/ضغطات صدر", "بحث أعمى"], c: 2},
+        {qe: "AED advises shock, next step?", qa: "الجهاز ينصح بصدمة، الخطوة التالية؟", ae: ["Call help", "Resume CPR", "Pulse check", "Ventilation"], aa: ["طلب مساعدة", "إكمال الإنعاش", "نبض", "تنفس"], c: 1},
+        {qe: "Recovery position purpose?", qa: "هدف وضعية الإفاقة؟", ae: ["Maintain airway", "False"], aa: ["الحفاظ على المجرى", "خطأ"], c: 0},
+        {qe: "What is a faint?", qa: "ما هو الإغماء؟", ae: ["Fear response", "Cardiac arrest", "Brief loss of consciousness", "Flu sign"], aa: ["خوف", "توقف قلب", "فقد وعي مؤقت", "برد"], c: 2},
+        {qe: "CPR term?", qa: "مصطلح CPR؟", ae: ["Pulse restart", "Cardiopulmonary Resuscitation", "Radiation", "Rebound"], aa: ["نبض", "إنعاش قلبي رئوي", "إشعاع", "ارتداد"], c: 1},
+        {qe: "Loss of brain function after trauma?", qa: "فقد وظيفة المخ بعد صدمة؟", ae: ["Amnesia", "Concussion", "Atrophy", "Vertigo"], aa: ["فقد ذاكرة", "ارتجاج", "ضمور", "دوار"], c: 1},
+        {qe: "Infant CPR, second rescuer arrives?", qa: "إنعاش رضيع ووصل مسعف ثان؟", ae: ["Transport", "Wait", "Second aider help", "30:2 ratio"], aa: ["نقل", "انتظار", "المساعدة", "نسبة 30:2"], c: 2},
+        {qe: "Friend choking, no cough/breath?", qa: "صديق يختنق، لا كحة/تنفس؟", ae: ["Finger sweep", "Abdominal thrust", "CPR", "Back slaps"], aa: ["بحث إصبع", "ضغطات بطن", "إنعاش", "خبطات ظهر"], c: 1},
+        {qe: "Friend choking, can cough/speak?", qa: "صديق يختنق، يكح ويتكلم؟", ae: ["Finger sweep", "Abdominal thrust", "Encourage cough", "Back slaps"], aa: ["إصبع", "ضغطات بطن", "تشجيعه على الكحة", "خبطات ظهر"], c: 2},
+        {qe: "Patient priorities order?", qa: "أولويات المريض بالترتيب؟", ae: ["Bone/Burn/Breathing", "Breathing/Bleeding/Burn/Bone", "Bleeding/Breathing/Bone", "Burn/Breathing/Bone"], aa: ["عظم/حرق/تنفس", "تنفس/نزيف/حرق/عظم", "نزيف/تنفس/عظم", "حرق/تنفس/عظم"], c: 1},
+        {qe: "First action examining patient?", qa: "أول فعل عند فحص المريض؟", ae: ["Breathing", "Pulse", "Speak/Shake shoulder", "Bleeding"], aa: ["تنفس", "نبض", "التحدث وهز الكتف", "نزيف"], c: 2},
+        {qe: "Skull fracture recognition?", qa: "التعرف على كسر الجمجمة؟", ae: ["Blurred vision", "Headache", "Fluid from ear/nose", "Coughing"], aa: ["رؤية مهزوزة", "صداع", "سائل من الأذن/الأنف", "كحة"], c: 2},
+        {qe: "Check pulse for how long?", qa: "مدة فحص النبض؟", ae: ["5s", "3s", "10s", "15s"], aa: ["5 ثوان", "3", "10", "15"], c: 2},
+        {qe: "Egypt ambulance phone?", qa: "إسعاف مصر؟", ae: ["112", "123", "111", "122"], aa: ["112", "123", "111", "122"], c: 1},
+        {qe: "Give for heart attack?", qa: "يعطى لمريض القلب؟", ae: ["Massage", "Aspirin", "Water", "CPR"], aa: ["مساج", "أسبرين", "ماء", "إنعاش"], c: 1},
+        {qe: "NOT a head injury?", qa: "ليست إصابة رأس؟", ae: ["Concussion", "Contusion", "Fracture", "Vomiting blood"], aa: ["ارتجاج", "كدمة", "كسر", "قيء دم"], c: 3},
+        {qe: "Partial loss of consciousness/memory?", qa: "فقد وعي وذاكرة جزئي؟", ae: ["Concussion", "Skull fracture", "Brain contusion", "Tumor"], aa: ["ارتجاج", "كسر جمجمة", "كدمة مخ", "ورم"], c: 0},
+        {qe: "Why cover burns?", qa: "لماذا نغطي الحروق؟", ae: ["Prevent infection", "Cool area", "Keep warm", "Both a&c"], aa: ["منع عدوى", "تبريد", "تدفئة", "أ وج"], c: 0},
+        {qe: "Second-degree burn?", qa: "حرق درجة تانية؟", ae: ["Top layer", "Red and blistered", "All layers", "Serious"], aa: ["سطحي", "أحمر وبثور", "كل الطبقات", "خطير"], c: 1}
+    ];
+
+    function init() {
+        const box = document.getElementById('quiz-box');
+        questions.forEach((q, i) => {
+            const card = document.createElement('div');
+            card.className = 'q-card';
+            card.innerHTML = `<span class="q-en">${i+1}. ${q.qe}</span><span class="q-ar">${q.qa}</span><div id="q${i}"></div>`;
+            const list = card.querySelector('div');
+            q.ae.forEach((opt, idx) => {
+                const item = document.createElement('div');
+                item.className = 'option-item';
+                item.innerHTML = `<span class="opt-en">${opt}</span><span class="opt-ar">${q.aa[idx]}</span>`;
+                item.onclick = () => check(i, idx, q.c, item);
+                list.appendChild(item);
+            });
+            box.appendChild(card);
+        });
+    }
+
+    let corrects = 0, wrongs = 0, ans = 0;
+    function check(qIdx, sIdx, cIdx, el) {
+        const p = document.getElementById(`q${qIdx}`);
+        if (p.classList.contains('disabled')) return;
+        p.classList.add('disabled');
+        ans++;
+        document.getElementById('ans-count').innerText = ans;
+        if (sIdx === cIdx) {
+            corrects++;
+            el.classList.add('correct-ans');
+            document.getElementById('c-count').innerText = corrects;
+        } else {
+            wrongs++;
+            el.classList.add('wrong-ans');
+            document.getElementById('w-count').innerText = wrongs;
+            p.children[cIdx].classList.add('correct-ans');
+        }
+    }
+    init();
+</script>
+</body>
+</html>
+<!DOCTYPE html>
+<html lang="ar">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>First Aid Final - 94 Qs</title>
+    <style>
+        :root { --red: #d62828; --blue: #003049; --green: #2b9348; --bg: #f4f7f6; }
+        body { font-family: 'Segoe UI', Tahoma, sans-serif; background: var(--bg); margin: 0; padding: 0; }
+        .header { position: sticky; top: 0; background: white; padding: 15px; border-bottom: 4px solid var(--red); z-index: 1000; box-shadow: 0 2px 10px rgba(0,0,0,0.1); }
+        .score-board { display: flex; justify-content: space-around; max-width: 600px; margin: 10px auto 0; background: #eee; padding: 10px; border-radius: 30px; font-weight: bold; }
+        .container { max-width: 800px; margin: 20px auto; padding: 0 15px; }
+        .q-card { background: white; border-radius: 15px; padding: 20px; margin-bottom: 25px; box-shadow: 0 4px 10px rgba(0,0,0,0.05); border: 1px solid #ddd; }
+        .q-en { font-size: 1.1rem; font-weight: bold; color: var(--blue); display: block; margin-bottom: 5px; }
+        .q-ar { font-size: 0.95rem; color: #666; display: block; margin-bottom: 15px; direction: rtl; text-align: right; border-right: 3px solid var(--red); padding-right: 10px; }
+        .option-item { background: #f8f9fa; border: 2px solid #eee; border-radius: 10px; padding: 12px; margin-bottom: 10px; cursor: pointer; transition: 0.2s; }
+        .opt-en { font-weight: 500; display: block; }
+        .opt-ar { font-size: 0.85rem; color: #777; display: block; direction: rtl; text-align: right; margin-top: 4px; }
+        .correct-ans { background: #d4edda !important; border-color: var(--green) !important; color: #155724; }
+        .wrong-ans { background: #f8d7da !important; border-color: var(--red) !important; color: #721c24; }
+        .disabled { pointer-events: none; opacity: 0.9; }
+    </style>
+</head>
+<body>
+
+<div class="header">
+    <h2 style="margin:0; text-align:center; color:var(--blue); font-size: 1.2rem;">First Aid Revision (94 Questions)</h2>
+    <div class="score-board">
+        <span>Progress: <span id="ans-count">0</span>/94</span>
+        <span style="color:var(--green)">Correct: <span id="c-count">0</span></span>
+        <span style="color:var(--red)">Wrong: <span id="w-count">0</span></span>
+    </div>
+</div>
+
+<div class="container" id="quiz-box"></div>
+
+<script>
+    const questions = [
+        {qe: "Electrical shock. First thing to do?", qa: "صدمة كهربائية. أول شيء تفعله؟", ae: ["Cover burns", "Move victim", "Side position", "Power off"], aa: ["تغطية الحروق", "تحريك المصاب", "وضعية الجانب", "فصل الكهرباء"], c: 3},
+        {qe: "Coughing up blood, pulse weak and fast?", qa: "يسعل دماً، النبض ضعيف وسريع؟", ae: ["Seizure", "Internal bleeding", "Heart attack", "Diabetes"], aa: ["صرع", "نزيف داخلي", "نوبة قلبية", "سكري"], c: 1},
+        {qe: "Burned hand in cool water if?", qa: "نضع اليد المحروقة في ماء بارد إذا؟", ae: ["Deep burns", "Open blisters", "Minor/No blisters", "All"], aa: ["حروق عميقة", "بثور مفتوحة", "بسيطة/بدون بثور", "الكل"], c: 2},
+        {qe: "Pale, restless, fast breathing after blood loss?", qa: "شاحب، قلق، تنفس سريع بعد فقد دم؟", ae: ["Stroke", "Heart attack", "Shock", "Choking"], aa: ["سكتة", "نوبة قلبية", "صدمة", "اختناق"], c: 2},
+        {qe: "Call 123 for which burn?", qa: "نتصل بالإسعاف لأي حرق؟", ae: ["Coffee burn", "68yr grease burn", "Sunburn", "All"], aa: ["حرق قهوة", "حرق زيت مسنة", "حرق شمس", "الكل"], c: 1},
+        {qe: "Chemical on face, first step?", qa: "كيماويات على الوجه، أول خطوة؟", ae: ["Cover", "Wait", "Flush with water", "Drive to hospital"], aa: ["تغطية", "انتظار", "غسل بالماء", "المستشفى"], c: 2},
+        {qe: "Why cover burns with sterile dressing?", qa: "لماذا نغطي الحرق بشاش معقم؟", ae: ["Infection", "Cooling", "Warmth", "Both a&c"], aa: ["منع العدوى", "تبريد", "تدفئة", "أ وج"], c: 0},
+        {qe: "Fallen at bottom of stairs, badly hurt?", qa: "سقط من السلم ومصاب بشدة؟", ae: ["Roll to stomach", "Roll to side", "Side position", "Do not move"], aa: ["على بطنه", "على جنبه", "وضعية الجانب", "منع الحركة"], c: 3},
+        {qe: "Glass sticking out of leg?", qa: "زجاج مغروس في الساق؟", ae: ["Leave & control bleeding", "Call 123", "Remove glass", "Both a&b"], aa: ["تركه وتثبيته", "اتصال بالإسعاف", "نزع الزجاج", "أ وب"], c: 3},
+        {qe: "First concern in serious burn scene?", qa: "أول اهتمام في موقع حرق خطير؟", ae: ["Safety", "Breathing", "Call 123", "Cooling"], aa: ["الأمان", "التنفس", "الاتصال", "التبريد"], c: 0},
+        {qe: "Fallen, ankle snap, pale and sweating?", qa: "سقوط، طقطقة كاحل، شحوب وعرق؟", ae: ["Walk", "Treat as serious", "Heat", "Loose bandage"], aa: ["المشي", "إصابة خطيرة", "حرارة", "رباط خفيف"], c: 1},
+        {qe: "Heat related illness care?", qa: "العناية بضربة الحرارة؟", ae: ["Keep warm", "Force drink", "Cool wet cloths", "Warm water"], aa: ["تدفئة", "إجبار شرب", "كمادات باردة", "ماء دافئ"], c: 2},
+        {qe: "Severely bleeding open wound care?", qa: "جرح مفتوح ينزف بشدة؟", ae: ["Allow bleeding", "Pressure & Elevate", "Tourniquet", "b&c"], aa: ["ترك النزيف", "ضغط ورفع", "رباط ضاغط", "ب وج"], c: 1},
+        {qe: "Serious internal bleeding suspected?", qa: "اشتباه نزيف داخلي خطير؟", ae: ["Apply heat", "Call 123", "Sitting position", "Give fluids"], aa: ["حرارة", "اتصال 123", "وضعية جلوس", "سوائل"], c: 1},
+        {qe: "First step caring for bleeding?", qa: "أول خطوة للعناية بالنزيف؟", ae: ["Direct pressure", "Pressure point", "Reinforce bandage", "Elevate"], aa: ["ضغط مباشر", "نقطة ضغط", "تزويد رباط", "رفع"], c: 0},
+        {qe: "Reduce disease risk in bleeding?", qa: "تقليل خطر العدوى في النزيف؟", ae: ["Wash hands", "Avoid contact", "Use gloves", "All"], aa: ["غسل يد", "تجنب تلامس", "جوانتي", "الكل"], c: 3},
+        {qe: "Dressing and bandages used to?", qa: "الضمادات والرباط تستخدم لـ؟", ae: ["Reduce pain", "Internal bleeding", "Control bleeding/infection", "Transport"], aa: ["ألم", "نزيف داخلي", "منع نزيف وعدوى", "نقل"], c: 2},
+        {qe: "External bleeding, first step?", qa: "نزيف خارجي، أول خطوة؟", ae: ["Elevate", "Direct pressure", "Loose dressing", "Tourniquet"], aa: ["رفع", "ضغط مباشر", "شاش خفيف", "تورنيكيه"], c: 1},
+        {qe: "Bandages are used for?", qa: "الأربطة تستخدم لـ؟", ae: ["Soak blood", "Hold dressing/pressure", "Ease pain", "Small cuts"], aa: ["امتصاص دم", "تثبيت الشاش/ضغط", "ألم", "جروح صغيرة"], c: 1},
+        {qe: "Dressings and pads?", qa: "الشاش والوسادات؟", ae: ["Remove if soaked", "Control bleeding/germs", "Not in kit", "Sucking chest wound"], aa: ["نزعها لو تبللت", "منع نزيف وجراثيم", "ليست بالشنطة", "جرح صدر"], c: 1},
+        {qe: "Symptoms of internal bleeding?", qa: "أعراض النزيف الداخلي؟", ae: ["Rapid weak pulse/Thirst", "Pale/Cool skin", "Tender/Bruised abdomen", "All"], aa: ["نبض ضعيف/عطش", "جلد شاحب/بارد", "بطن مؤلمة/مزرقّة", "الكل"], c: 3},
+        {qe: "NOT a symptom of shock?", qa: "ليس من أعراض الصدمة؟", ae: ["Thirst", "Abdominal colic", "Irritability", "Rapid breathing"], aa: ["عطش", "مغص بطني", "نرفزة", "تنفس سريع"], c: 1},
+        {qe: "First-degree burn?", qa: "حرق درجة أولى؟", ae: ["Top layer skin", "Blistered", "All layers", "Most serious"], aa: ["طبقة عليا", "بثور", "كل الطبقات", "أخطر نوع"], c: 0},
+        {qe: "Electrical burn care, do NOT?", qa: "حرق كهربائي، لا تفعل؟", ae: ["Check pulse", "Check fractures", "Cool the area", "Treat shock"], aa: ["نبض", "كسور", "تبريد المنطقة", "صدمة"], c: 2},
+        {qe: "Heat cramps care?", qa: "شد عضلي حراري؟", ae: ["Cold packs", "Water/Sports drink", "Walk", "Massage"], aa: ["كمادات باردة", "ماء/مشروب رياضي", "مشي", "مساج قوي"], c: 1},
+        {qe: "Heat exhaustion symptoms?", qa: "أعراض الإجهاد الحراري؟", ae: ["Cool/Pale skin", "Rapid weak pulse", "Shallow breathing", "All"], aa: ["جلد شاحب/رطب", "نبض ضعيف سريع", "تنفس سطحي", "الكل"], c: 3},
+        {qe: "Heat stroke?", qa: "ضربة شمس؟", ae: ["High temp", "Hot red dry skin", "Weak pulse", "All"], aa: ["حرارة عالية", "جلد أحمر جاف", "نبض ضعيف", "الكل"], c: 3},
+        {qe: "Internal bleeding care?", qa: "عناية نزيف داخلي؟", ae: ["Quiet/Lying down", "Bend knees", "Both a&b", "None"], aa: ["هدوء/استلقاء", "ثني الركب", "أ وب", "لاشيء"], c: 2},
+        {qe: "Internal bleeding causes?", qa: "أسباب النزيف الداخلي؟", ae: ["Injury", "Illness", "Medication", "All"], aa: ["إصابة", "مرض", "أدوية", "الكل"], c: 3},
+        {qe: "Chemical burn care?", qa: "عناية حرق كيميائي؟", ae: ["Flush/Dry/Cover", "Flush/Cover", "Warm water", "Large amount cool water"], aa: ["غسل/تجفيف", "غسل وتغطية", "ماء دافئ", "ماء بارد كثير"], c: 3},
+        {qe: "More serious condition?", qa: "أيهما أخطر؟", ae: ["Heat Stroke", "Exhaustion", "Cramps", "Rash"], aa: ["ضربة شمس", "إجهاد", "تقلصات", "طفح"], c: 0},
+        {qe: "Shock definition?", qa: "تعريف الصدمة؟", ae: ["Respiratory failure", "Cardiovascular failure", "Circulatory failure", "All"], aa: ["فشل تنفسي", "فشل قلب", "فشل دوري", "الكل"], c: 2},
+        {qe: "Splint should be?", qa: "الجبيرة يجب أن تكون؟", ae: ["Loose", "Not too tight", "Tied over injury", "None"], aa: ["واسعة", "ليست ضيقة جداً", "فوق الإصابة", "لاشيء"], c: 1},
+        {qe: "Splint only when?", qa: "التجبير فقط عند؟", ae: ["Transporting", "No pain caused", "Materials available", "a&b"], aa: ["النقل", "بدون ألم", "توفر مواد", "أ وب"], c: 3},
+        {qe: "Bruise is damage to?", qa: "الكدمة هي ضرر في؟", ae: ["Scrape", "Cut", "Soft tissue/vessels", "Avulsion"], aa: ["خدش", "قطع", "أنسجة وأوعية", "تهتك"], c: 2},
+        {qe: "Nosebleed care, do NOT?", qa: "نزيف الأنف، لا تفعل؟", ae: ["Ice pack", "Pressure lip", "Tilt head back", "Tilt head forward"], aa: ["ثلج", "ضغط شفة", "إمالة للخلف", "إمالة للأمام"], c: 2},
+        {qe: "Wounds needing stitches?", qa: "جروح تحتاج غرز؟", ae: ["Over inch long", "Operation", "Arterial bleed", "All"], aa: ["أطول من بوصة", "عملية", "نزيف شرياني", "الكل"], c: 3},
+        {qe: "Hypothermia caused by?", qa: "انخفاض الحرارة سببه؟", ae: ["Freezing only", "Fast heating", "Below freezing", "Below 70 degree water"], aa: ["تجمد فقط", "تدفئة سريعة", "تحت الصفر", "ماء تحت 70 درجة"], c: 3},
+        {qe: "Soft tissue care?", qa: "عناية الأنسجة الرخوة؟", ae: ["Heat", "Ice/Elevation", "Direct pressure", "b&c"], aa: ["حرارة", "ثلج ورفع", "ضغط مباشر", "ب وج"], c: 3},
+        {qe: "Arrow in chest, best action?", qa: "سهم في الصدر، أفضل تصرف؟", ae: ["Remove arrow", "Leave & stabilize", "Break arrow", "Wash area"], aa: ["نزع السهم", "تركه وتثبيته", "كسر السهم", "غسل الجرح"], c: 1},
+        {qe: "Sliver in eye?", qa: "شظية في العين؟", ae: ["Tweezers", "Flush water", "Leave & Call help", "Cover both eyes"], aa: ["ملقاط", "غسل بماء", "تركها وطلب مساعدة", "تغطية العينين"], c: 3},
+        {qe: "Frostbite feet care?", qa: "تجمد القدمين؟", ae: ["Rub vigorously", "Hot towels", "Warm water soak", "90 deg water & rub"], aa: ["فرك بقوة", "فوط ساخنة", "نقع ماء دافئ", "ماء 90 درجة وفرك"], c: 2},
+        {qe: "Mouth bleeding, no spine injury?", qa: "نزيف الفم، لا إصابة ظهر؟", ae: ["Tilt forward", "Tilt backward", "Lie on side", "a or c"], aa: ["للأمام", "للخلف", "على جنبه", "أ أو ج"], c: 3},
+        {qe: "Open fracture?", qa: "كسر مفتوح؟", ae: ["Bones move", "Bone exposed", "Punctured lung", "Bent bone"], aa: ["عظم يتحرك", "عظم بارز", "ثقب رئة", "عظم منثني"], c: 1},
+        {qe: "Severe blood loss condition?", qa: "حالة فقد دم شديد؟", ae: ["Shock", "Hypoglycemia", "Anaphylaxis", "Hypothermia"], aa: ["صدمة", "نقص سكر", "حساسية", "برد"], c: 0},
+        {qe: "Three burn depths?", qa: "أعماق الحروق؟", ae: ["Small/Med/Large", "1st/2nd/3rd degree", "Minor/Med/Severe", "Superficial/Full"], aa: ["صغير/وسط", "درجة 1/2/3", "بسيط/شديد", "سطحي/كلي"], c: 1},
+        {qe: "Arm sling purpose?", qa: "هدف معلاق الذراع؟", ae: ["Heal", "Strengthen", "Rest", "Swell"], aa: ["شفاء", "تقوية", "راحة", "تورم"], c: 2},
+        {qe: "NOT a benefit of ice on fracture?", qa: "ليس فائدة للثلج على الكسر؟", ae: ["Decreased healing", "Reduced pain", "Less swelling", "Less bleeding"], aa: ["تقليل الشفاء", "ألم أقل", "تورم أقل", "نزيف أقل"], c: 0},
+        {qe: "Unconscious, no breathing, no pulse?", qa: "فاقد وعي، لا تنفس، لا نبض؟", ae: ["CPR", "Abdominal thrust", "Rescue breathing", "Back blows"], aa: ["إنعاش قلبي", "ضغطات بطن", "تنفس إنقاذ", "خبطات ظهر"], c: 0},
+        {qe: "Coughing blood, weak fast pulse?", qa: "يسعل دماً، نبض ضعيف سريع؟", ae: ["Seizure", "Internal bleeding", "Heart attack", "Diabetes"], aa: ["صرع", "نزيف داخلي", "نوبة قلبية", "سكري"], c: 1},
+        {qe: "Blood loss, pale, restless?", qa: "فقد دم، شاحب، قلق؟", ae: ["Stroke", "Heart attack", "Shock", "Choking"], aa: ["سكتة", "نوبة قلبية", "صدمة", "اختناق"], c: 2},
+        {qe: "NOT heart attack symptom?", qa: "ليس عرض نوبة قلبية؟", ae: ["Chest pain", "Red hot skin", "Pale/Blue", "Sweating"], aa: ["ألم صدر", "جلد أحمر ساخن", "شاحب/أزرق", "عرق"], c: 1},
+        {qe: "Adult CPR ratio?", qa: "إنعاش البالغين؟", ae: ["2 breath/30 comp", "1 breath/10 comp", "5 breath/10 comp", "3 breath/15 comp"], aa: ["2 نفس/30 ضغطة", "1/10", "5/10", "3/15"], c: 0},
+        {qe: "Child CPR ratio?", qa: "إنعاش الأطفال؟", ae: ["4 breath/20 comp", "1 breath/5 comp", "2 breath/30 comp", "2 breath/15 comp"], aa: ["4/20", "1/5", "2/30", "2/15"], c: 2},
+        {qe: "Choking infant position?", qa: "وضعية رضيع يختنق؟", ae: ["Upside down", "Face up", "Face down on forearm", "Face down on knee"], aa: ["مقلوب", "وجه لأعلى", "وجه لأسفل على الذراع", "على الركبة"], c: 2},
+        {qe: "Conscious refuses help, then faints?", qa: "واعٍ يرفض، ثم غاب عن الوعي؟", ae: ["Implied permission", "Start CPR", "Wait professional", "Head tilt"], aa: ["إذن ضمني", "بدء إنعاش", "انتظار", "إمالة رأس"], c: 0},
+        {qe: "Heart attack victim with meds?", qa: "مصاب قلب معه دواء؟", ae: ["Under tongue", "Assist with meds/Call 123", "Meds then CPR", "Lie down/Call"], aa: ["تحت اللسان", "مساعدته/اتصال", "دواء ثم إنعاش", "استلقاء/اتصال"], c: 1},
+        {qe: "No breathing but has pulse?", qa: "لا تنفس لكن يوجد نبض؟", ae: ["CPR", "Rescue breathing", "Check airway/CPR", "Wait"], aa: ["إنعاش كامل", "تنفس إنقاذ", "مجرى هواء/إنعاش", "انتظار"], c: 1},
+        {qe: "12yr boy pulse check?", qa: "فحص نبض ولد 12 سنة؟", ae: ["Inner arm", "Neck", "Wrist", "Foot"], aa: ["ذراع", "رقبة", "رسغ", "قدم"], c: 1},
+        {qe: "CPR goal oxygenates which organs?", qa: "هدف الإنعاش أكسجة أي أعضاء؟", ae: ["Spleen/Pancreas", "Stomach/Kidney", "Heart/Brain", "Foot/Hand"], aa: ["طحال/بنكرياس", "معدة/كلية", "قلب/مخ", "قدم/يد"], c: 2},
+        {qe: "Adult CPR compression depth?", qa: "عمق ضغطة الصدر للبالغ؟", ae: ["1-2 cm", "3-4 cm", "2-3cm", "5-6 cm"], aa: ["1-2 سم", "3-4", "2-3", "5-6"], c: 3},
+        {qe: "Move victim only when?", qa: "تحريك المصاب فقط عند؟", ae: ["Any time", "Dangerous position", "Never", "a & b"], aa: ["أي وقت", "موقع خطر", "أبداً", "أ وب"], c: 1},
+        {qe: "8yr unconscious, airway blocked?", qa: "8 سنوات مغمى عليه ومجرى مسدود؟", ae: ["Abdominal thrusts", "Begin CPR", "Blind search", "All"], aa: ["ضغطات بطن", "بدء إنعاش", "بحث أعمى", "الكل"], c: 1},
+        {qe: "Exhaled air oxygen %?", qa: "نسبة أكسجين الزفير؟", ae: ["13%", "16%", "21%", "24%"], aa: ["13%", "16%", "21%", "24%"], c: 1},
+        {qe: "Internal bleeding symptoms?", qa: "أعراض نزيف داخلي؟", ae: ["Weak pulse/Thirst", "Pale/Cool skin", "Abdomen tender", "All"], aa: ["نبض ضعيف", "جلد شاحب", "ألم بطن", "الكل"], c: 3},
+        {qe: "Stroke signs?", qa: "علامات السكتة الدماغية؟", ae: ["Chest pain", "Sweaty", "Weakness", "Nausea"], aa: ["ألم صدر", "عرق", "ضعف", "غثيان"], c: 2},
+        {qe: "Cause of stroke?", qa: "سبب السكتة الدماغية؟", ae: ["Clot in brain", "Clot in heart", "Clot in leg", "Clot in lungs"], aa: ["جلطة مخ", "جلطة قلب", "جلطة ساق", "جلطة رئة"], c: 0},
+        {qe: "Adult compression rate?", qa: "معدل الضغط للبالغ؟", ae: ["80-100", "100-120", "120-140", "140-160"], aa: ["80-100", "100-120", "120-140", "140-160"], c: 1},
+        {qe: "Internal bleeding victim care?", qa: "عناية مصاب نزيف داخلي؟", ae: ["Quiet/Lying", "Bend knees", "Both a&b", "None"], aa: ["هدوء/استلقاء", "ثني ركب", "أ وب", "لا شيء"], c: 2},
+        {qe: "Lone aider, adult not breathing?", qa: "مسعف وحيد، بالغ لا يتنفس؟", ae: ["30 compressions", "5 breaths", "Call 123/AED", "2 breaths"], aa: ["30 ضغطة", "5 أنفاس", "اتصال/AED", "نفسين"], c: 2},
+        {qe: "Leading cause of death?", qa: "السبب الأول للوفاة؟", ae: ["Heat Stroke", "Exhaustion", "Stroke", "ACS (Heart Attack)"], aa: ["ضربة شمس", "إجهاد", "سكتة مخ", "نوبة قلبية"], c: 3},
+        {qe: "Stroke symptoms (FAST)?", qa: "أعراض السكتة (FAST)؟", ae: ["Poison/Burn", "Face/Arm/Speech", "Oxygen/Sweat", "Shoulder pain"], aa: ["تسمم", "وجه/ذراع/كلام", "أكسجين", "ألم كتف"], c: 1},
+        {qe: "Ask patient if okay before CPR?", qa: "سؤال المريض قبل الإنعاش؟", ae: ["True", "False"], aa: ["صح", "خطأ"], c: 0},
+        {qe: "How long check breathing?", qa: "مدة فحص التنفس؟", ae: ["No check", "2s", "5s", "10s"], aa: ["لا تفحص", "ثانيتين", "5 ثوان", "10 ثوان"], c: 3},
+        {qe: "Rescue breath fails to rise chest?", qa: "نفس الإنقاذ لم يرفع الصدر؟", ae: ["Abdominal thrust", "CPR", "Call 123", "Repeat head tilt"], aa: ["ضغطات بطن", "إنعاش", "اتصال", "إعادة إمالة الرأس"], c: 3},
+        {qe: "6-month infant gagging/blue?", qa: "رضيع 6 شهور يختنق وأزرق؟", ae: ["CPR", "Rescue breath", "Back blows/Chest thrusts", "Blind sweep"], aa: ["إنعاش", "نفس إنقاذ", "خبطات ظهر/ضغطات صدر", "بحث أعمى"], c: 2},
+        {qe: "AED advises shock, next step?", qa: "الجهاز ينصح بصدمة، الخطوة التالية؟", ae: ["Call help", "Resume CPR", "Pulse check", "Ventilation"], aa: ["طلب مساعدة", "إكمال الإنعاش", "نبض", "تنفس"], c: 1},
+        {qe: "Recovery position purpose?", qa: "هدف وضعية الإفاقة؟", ae: ["Maintain airway", "False"], aa: ["الحفاظ على المجرى", "خطأ"], c: 0},
+        {qe: "What is a faint?", qa: "ما هو الإغماء؟", ae: ["Fear response", "Cardiac arrest", "Brief loss of consciousness", "Flu sign"], aa: ["خوف", "توقف قلب", "فقد وعي مؤقت", "برد"], c: 2},
+        {qe: "CPR term?", qa: "مصطلح CPR؟", ae: ["Pulse restart", "Cardiopulmonary Resuscitation", "Radiation", "Rebound"], aa: ["نبض", "إنعاش قلبي رئوي", "إشعاع", "ارتداد"], c: 1},
+        {qe: "Loss of brain function after trauma?", qa: "فقد وظيفة المخ بعد صدمة؟", ae: ["Amnesia", "Concussion", "Atrophy", "Vertigo"], aa: ["فقد ذاكرة", "ارتجاج", "ضمور", "دوار"], c: 1},
+        {qe: "Infant CPR, second rescuer arrives?", qa: "إنعاش رضيع ووصل مسعف ثان؟", ae: ["Transport", "Wait", "Second aider help", "30:2 ratio"], aa: ["نقل", "انتظار", "المساعدة", "نسبة 30:2"], c: 2},
+        {qe: "Friend choking, no cough/breath?", qa: "صديق يختنق، لا كحة/تنفس؟", ae: ["Finger sweep", "Abdominal thrust", "CPR", "Back slaps"], aa: ["بحث إصبع", "ضغطات بطن", "إنعاش", "خبطات ظهر"], c: 1},
+        {qe: "Friend choking, can cough/speak?", qa: "صديق يختنق، يكح ويتكلم؟", ae: ["Finger sweep", "Abdominal thrust", "Encourage cough", "Back slaps"], aa: ["إصبع", "ضغطات بطن", "تشجيعه على الكحة", "خبطات ظهر"], c: 2},
+        {qe: "Patient priorities order?", qa: "أولويات المريض بالترتيب؟", ae: ["Bone/Burn/Breathing", "Breathing/Bleeding/Burn/Bone", "Bleeding/Breathing/Bone", "Burn/Breathing/Bone"], aa: ["عظم/حرق/تنفس", "تنفس/نزيف/حرق/عظم", "نزيف/تنفس/عظم", "حرق/تنفس/عظم"], c: 1},
+        {qe: "First action examining patient?", qa: "أول فعل عند فحص المريض؟", ae: ["Breathing", "Pulse", "Speak/Shake shoulder", "Bleeding"], aa: ["تنفس", "نبض", "التحدث وهز الكتف", "نزيف"], c: 2},
+        {qe: "Skull fracture recognition?", qa: "التعرف على كسر الجمجمة؟", ae: ["Blurred vision", "Headache", "Fluid from ear/nose", "Coughing"], aa: ["رؤية مهزوزة", "صداع", "سائل من الأذن/الأنف", "كحة"], c: 2},
+        {qe: "Check pulse for how long?", qa: "مدة فحص النبض؟", ae: ["5s", "3s", "10s", "15s"], aa: ["5 ثوان", "3", "10", "15"], c: 2},
+        {qe: "Egypt ambulance phone?", qa: "إسعاف مصر؟", ae: ["112", "123", "111", "122"], aa: ["112", "123", "111", "122"], c: 1},
+        {qe: "Give for heart attack?", qa: "يعطى لمريض القلب؟", ae: ["Massage", "Aspirin", "Water", "CPR"], aa: ["مساج", "أسبرين", "ماء", "إنعاش"], c: 1},
+        {qe: "NOT a head injury?", qa: "ليست إصابة رأس؟", ae: ["Concussion", "Contusion", "Fracture", "Vomiting blood"], aa: ["ارتجاج", "كدمة", "كسر", "قيء دم"], c: 3},
+        {qe: "Partial loss of consciousness/memory?", qa: "فقد وعي وذاكرة جزئي؟", ae: ["Concussion", "Skull fracture", "Brain contusion", "Tumor"], aa: ["ارتجاج", "كسر جمجمة", "كدمة مخ", "ورم"], c: 0},
+        {qe: "Why cover burns?", qa: "لماذا نغطي الحروق؟", ae: ["Prevent infection", "Cool area", "Keep warm", "Both a&c"], aa: ["منع عدوى", "تبريد", "تدفئة", "أ وج"], c: 0},
+        {qe: "Second-degree burn?", qa: "حرق درجة تانية؟", ae: ["Top layer", "Red and blistered", "All layers", "Serious"], aa: ["سطحي", "أحمر وبثور", "كل الطبقات", "خطير"], c: 1}
+    ];
+
+    function init() {
+        const box = document.getElementById('quiz-box');
+        questions.forEach((q, i) => {
+            const card = document.createElement('div');
+            card.className = 'q-card';
+            card.innerHTML = `<span class="q-en">${i+1}. ${q.qe}</span><span class="q-ar">${q.qa}</span><div id="q${i}"></div>`;
+            const list = card.querySelector('div');
+            q.ae.forEach((opt, idx) => {
+                const item = document.createElement('div');
+                item.className = 'option-item';
+                item.innerHTML = `<span class="opt-en">${opt}</span><span class="opt-ar">${q.aa[idx]}</span>`;
+                item.onclick = () => check(i, idx, q.c, item);
+                list.appendChild(item);
+            });
+            box.appendChild(card);
+        });
+    }
+
+    let corrects = 0, wrongs = 0, ans = 0;
+    function check(qIdx, sIdx, cIdx, el) {
+        const p = document.getElementById(`q${qIdx}`);
+        if (p.classList.contains('disabled')) return;
+        p.classList.add('disabled');
+        ans++;
+        document.getElementById('ans-count').innerText = ans;
+        if (sIdx === cIdx) {
+            corrects++;
+            el.classList.add('correct-ans');
+            document.getElementById('c-count').innerText = corrects;
+        } else {
+            wrongs++;
+            el.classList.add('wrong-ans');
+            document.getElementById('w-count').innerText = wrongs;
+            p.children[cIdx].classList.add('correct-ans');
+        }
+    }
+    init();
+</script>
+</body>
+</html>
+
